@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Hostel Food Rater</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0d0f14;
+    --card: #151820;
+    --border: #242836;
+    --accent: #f5c542;
+    --accent2: #ff6b6b;
+    --accent3: #5ee7a0;
+    --text: #e8eaf0;
+    --muted: #6b7080;
+    --font: 'Syne', sans-serif;
+    --mono: 'DM Mono', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    min-height: 100vh;
+    padding: 0 0 60px;
+  }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, #1a1f2e 0%, #0d0f14 60%);
+    border-bottom: 1px solid var(--border);
+    padding: 28px 40px 22px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .logo-box {
+    width: 48px; height: 48px;
+    background: var(--accent);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; flex-shrink: 0;
+  }
+  header h1 { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.5px; }
+  header p { font-size: 0.8rem; color: var(--muted); font-family: var(--mono); margin-top: 2px; }
+
+  /* TABS */
+  .tabs {
+    display: flex; gap: 0;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    overflow-x: auto;
+  }
+  .tab-btn {
+    background: none; border: none; color: var(--muted);
+    font-family: var(--font); font-size: 0.85rem; font-weight: 600;
+    padding: 14px 22px; cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s; white-space: nowrap;
+  }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab-btn:hover:not(.active) { color: var(--text); }
+
+  /* CONTENT AREA */
+  .container { max-width: 900px; margin: 0 auto; padding: 36px 24px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* SECTION LABEL */
+  .section-label {
+    font-family: var(--mono); font-size: 0.72rem; color: var(--accent);
+    letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px;
+  }
+  h2 { font-size: 1.5rem; font-weight: 800; margin-bottom: 24px; }
+
+  /* CARD */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 16px; color: var(--text); }
+
+  /* FORM ELEMENTS */
+  label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; font-family: var(--mono); }
+  input[type="text"], input[type="number"], select {
+    width: 100%; background: #0d0f14;
+    border: 1px solid var(--border);
+    border-radius: 8px; color: var(--text);
+    font-family: var(--font); font-size: 0.9rem;
+    padding: 10px 14px; outline: none;
+    transition: border-color 0.2s;
+  }
+  input:focus, select:focus { border-color: var(--accent); }
+  select option { background: #0d0f14; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .form-row.three { grid-template-columns: 1fr 1fr 1fr; }
+  @media(max-width:600px){ .form-row, .form-row.three { grid-template-columns: 1fr; } }
+
+  /* STAR RATING */
+  .star-row { display: flex; gap: 8px; margin-top: 4px; }
+  .star {
+    font-size: 28px; cursor: pointer;
+    filter: grayscale(1) brightness(0.4);
+    transition: filter 0.15s, transform 0.1s;
+    user-select: none;
+  }
+  .star.on { filter: none; }
+  .star:hover { transform: scale(1.2); }
+
+  /* BUTTON */
+  .btn {
+    background: var(--accent); color: #0d0f14;
+    font-family: var(--font); font-weight: 700; font-size: 0.9rem;
+    border: none; border-radius: 8px; padding: 12px 28px;
+    cursor: pointer; transition: opacity 0.2s, transform 0.1s;
+  }
+  .btn:hover { opacity: 0.88; transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+  .btn.danger { background: var(--accent2); }
+  .btn.sm { padding: 7px 14px; font-size: 0.8rem; }
+
+  /* TOAST */
+  #toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--accent3); color: #0d0f14;
+    font-family: var(--mono); font-size: 0.82rem; font-weight: 500;
+    padding: 10px 22px; border-radius: 30px;
+    transition: transform 0.3s; z-index: 999;
+    pointer-events: none;
+  }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* DISH CARDS GRID */
+  .dish-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .dish-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 18px; position: relative; overflow: hidden;
+  }
+  .dish-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--accent);
+  }
+  .dish-card .dish-name { font-weight: 700; font-size: 1rem; margin-bottom: 4px; }
+  .dish-card .dish-count { font-size: 0.75rem; color: var(--muted); font-family: var(--mono); margin-bottom: 12px; }
+  .dish-card .avg-score {
+    font-size: 2rem; font-weight: 800; color: var(--accent);
+    font-family: var(--mono); line-height: 1;
+  }
+  .dish-card .grade-badge {
+    display: inline-block; margin-top: 6px;
+    font-size: 0.72rem; font-family: var(--mono);
+    padding: 3px 10px; border-radius: 20px; font-weight: 500;
+  }
+  .bar-wrap { margin-top: 12px; background: #0d0f14; border-radius: 4px; height: 6px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; background: var(--accent); transition: width 0.6s ease; }
+
+  /* RATINGS TABLE */
+  .ratings-list { display: flex; flex-direction: column; gap: 10px; }
+  .rating-item {
+    display: flex; align-items: center; justify-content: space-between;
+    background: #0d0f14; border-radius: 8px; padding: 10px 14px;
+    font-size: 0.85rem;
+  }
+  .rating-item .ri-dish { font-weight: 600; }
+  .rating-item .ri-stars { color: var(--accent); font-family: var(--mono); }
+  .rating-item .ri-meta { color: var(--muted); font-size: 0.75rem; font-family: var(--mono); }
+  .del-btn {
+    background: none; border: none; color: var(--muted);
+    cursor: pointer; font-size: 14px; padding: 2px 6px; border-radius: 4px;
+  }
+  .del-btn:hover { color: var(--accent2); background: rgba(255,107,107,0.1); }
+
+  /* SUMMARY STATS */
+  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 24px; }
+  @media(max-width:500px){ .stats-row { grid-template-columns: 1fr; } }
+  .stat-box {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 18px; text-align: center;
+  }
+  .stat-box .sv { font-size: 2rem; font-weight: 800; color: var(--accent); font-family: var(--mono); }
+  .stat-box .sk { font-size: 0.72rem; color: var(--muted); font-family: var(--mono); text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
+
+  /* RECURSION DEMO */
+  .code-block {
+    background: #0a0c10; border: 1px solid var(--border);
+    border-radius: 10px; padding: 18px; font-family: var(--mono);
+    font-size: 0.78rem; line-height: 1.8; overflow-x: auto;
+    margin-bottom: 16px;
+  }
+  .kw { color: #c792ea; }
+  .fn { color: #82aaff; }
+  .cm { color: #546e7a; font-style: italic; }
+  .st { color: var(--accent3); }
+  .nm { color: var(--accent); }
+  .rec-output {
+    background: #0a0c10; border: 1px solid var(--accent);
+    border-radius: 10px; padding: 16px; font-family: var(--mono);
+    font-size: 0.82rem; color: var(--accent3); line-height: 1.9;
+    min-height: 60px;
+  }
+  .rec-input-row { display: flex; gap: 10px; align-items: flex-end; margin-bottom: 14px; }
+  .rec-input-row input { max-width: 300px; }
+
+  /* EMPTY STATE */
+  .empty { text-align: center; padding: 48px 20px; color: var(--muted); }
+  .empty .ei { font-size: 40px; margin-bottom: 12px; }
+  .empty p { font-size: 0.9rem; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-box">🍛</div>
+  <div>
+    <h1 id="hostelTitle">Hostel Food Rater</h1>
+    <p id="hostelSub">python case study · interactive edition</p>
+  </div>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('setup')">⚙️ Setup</button>
+  <button class="tab-btn" onclick="switchTab('rate')">⭐ Rate Food</button>
+  <button class="tab-btn" onclick="switchTab('dashboard')">📊 Dashboard</button>
+  <button class="tab-btn" onclick="switchTab('history')">📋 History</button>
+  <button class="tab-btn" onclick="switchTab('recursion')">🔁 Recursion Demo</button>
+</div>
+
+<!-- ══ TAB 1: SETUP ══════════════════════════════════════ -->
+<div class="tab-panel active" id="tab-setup">
+  <div class="container">
+    <div class="section-label">Step 1</div>
+    <h2>Hostel Setup</h2>
+
+    <div class="card">
+      <h3>🏠 Hostel Info</h3>
+      <div class="form-row">
+        <div>
+          <label>Hostel Name</label>
+          <input type="text" id="inp-hostel" placeholder="e.g. Sunrise Hostel" value="Sunrise Hostel"/>
+        </div>
+        <div>
+          <label>Total Students</label>
+          <input type="number" id="inp-students" placeholder="120" value="120" min="1"/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div>
+          <label>Monthly Mess Fee (₹)</label>
+          <input type="number" id="inp-fee" placeholder="2500" value="2500" min="0"/>
+        </div>
+        <div>
+          <label>Mess Status</label>
+          <select id="inp-status">
+            <option value="Open">Open</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn" onclick="saveSetup()">Save Hostel Info</button>
+    </div>
+
+    <div class="card">
+      <h3>🍽️ Manage Menu Dishes</h3>
+      <div class="form-row" style="margin-bottom:12px">
+        <div>
+          <label>Dish Name</label>
+          <input type="text" id="inp-dish" placeholder="e.g. Biryani"/>
+        </div>
+        <div>
+          <label>Category</label>
+          <select id="inp-cat">
+            <option>Breakfast</option>
+            <option>Lunch</option>
+            <option>Dinner</option>
+            <option>Snack</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn" onclick="addDish()">+ Add Dish</button>
+
+      <div style="margin-top:18px" id="dishList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TAB 2: RATE FOOD ══════════════════════════════════ -->
+<div class="tab-panel" id="tab-rate">
+  <div class="container">
+    <div class="section-label">Step 2</div>
+    <h2>Submit Rating</h2>
+
+    <div class="card">
+      <div class="form-row">
+        <div>
+          <label>Your Name</label>
+          <input type="text" id="inp-name" placeholder="e.g. Rahul"/>
+        </div>
+        <div>
+          <label>Select Dish</label>
+          <select id="inp-seldish"></select>
+        </div>
+      </div>
+
+      <div style="margin-bottom:18px">
+        <label>Your Rating</label>
+        <div class="star-row" id="starRow">
+          <span class="star" data-v="1" onclick="setRating(1)">⭐</span>
+          <span class="star" data-v="2" onclick="setRating(2)">⭐</span>
+          <span class="star" data-v="3" onclick="setRating(3)">⭐</span>
+          <span class="star" data-v="4" onclick="setRating(4)">⭐</span>
+          <span class="star" data-v="5" onclick="setRating(5)">⭐</span>
+        </div>
+        <p style="font-family:var(--mono);font-size:0.78rem;color:var(--muted);margin-top:6px" id="ratingLabel">Click a star</p>
+      </div>
+
+      <div style="margin-bottom:16px">
+        <label>Comment (optional)</label>
+        <input type="text" id="inp-comment" placeholder="e.g. Needs more salt"/>
+      </div>
+
+      <!-- IF-ELSE block preview -->
+      <div class="code-block" id="codePreview">
+        <span class="cm"># Python if-else in action</span><br>
+        <span class="kw">if</span> rating <span class="nm">== 5</span>: <span class="st">"Excellent food!"</span><br>
+        <span class="kw">elif</span> rating <span class="nm">== 4</span>: <span class="st">"Good food."</span><br>
+        <span class="kw">elif</span> rating <span class="nm">== 3</span>: <span class="st">"Average food."</span><br>
+        <span class="kw">else</span>: <span class="st">"Needs improvement."</span>
+      </div>
+
+      <button class="btn" onclick="submitRating()">Submit Rating</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TAB 3: DASHBOARD ══════════════════════════════════ -->
+<div class="tab-panel" id="tab-dashboard">
+  <div class="container">
+    <div class="section-label">Analysis</div>
+    <h2>Dashboard</h2>
+
+    <div class="stats-row" id="statsRow">
+      <div class="stat-box"><div class="sv" id="st-total">0</div><div class="sk">Total Ratings</div></div>
+      <div class="stat-box"><div class="sv" id="st-avg">—</div><div class="sk">Overall Avg</div></div>
+      <div class="stat-box"><div class="sv" id="st-best">—</div><div class="sk">Best Dish</div></div>
+    </div>
+
+    <div id="dishCards" class="dish-grid"></div>
+  </div>
+</div>
+
+<!-- ══ TAB 4: HISTORY ════════════════════════════════════ -->
+<div class="tab-panel" id="tab-history">
+  <div class="container">
+    <div class="section-label">Records</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+      <h2 style="margin-bottom:0">Rating History</h2>
+      <button class="btn danger sm" onclick="clearHistory()">Clear All</button>
+    </div>
+    <div id="historyList"></div>
+  </div>
+</div>
+
+<!-- ══ TAB 5: RECURSION DEMO ═════════════════════════════ -->
+<div class="tab-panel" id="tab-recursion">
+  <div class="container">
+    <div class="section-label">Python Concept</div>
+    <h2>Recursion Demo</h2>
+
+    <div class="card">
+      <h3>🔁 recursive_sum( ) — live trace</h3>
+      <div class="code-block">
+<span class="kw">def</span> <span class="fn">recursive_sum</span>(lst, index):<br>
+&nbsp;&nbsp;<span class="cm"># Base case: reached end of list</span><br>
+&nbsp;&nbsp;<span class="kw">if</span> index <span class="nm">== len</span>(lst):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> <span class="nm">0</span><br>
+&nbsp;&nbsp;<span class="cm"># Recursive case: current + sum of rest</span><br>
+&nbsp;&nbsp;<span class="kw">return</span> lst[index] <span class="nm">+</span> <span class="fn">recursive_sum</span>(lst, index<span class="nm">+1</span>)
+      </div>
+
+      <label>Enter ratings (comma-separated)</label>
+      <div class="rec-input-row">
+        <input type="text" id="recInput" placeholder="e.g. 4, 5, 3, 4, 2" value="4, 5, 3, 4, 2"/>
+        <button class="btn" onclick="runRecursion()">▶ Run</button>
+      </div>
+      <div class="rec-output" id="recOutput">Output will appear here...</div>
+    </div>
+
+    <div class="card">
+      <h3>📘 Concepts Covered in This App</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px">
+        <div id="conceptList"></div>
+        <div id="conceptList2"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast">✓ Saved!</div>
+
+<script>
+// ── STATE ───────────────────────────────────────────────
+let hostelInfo = { name: "Sunrise Hostel", students: 120, fee: 2500, status: "Open" };
+let dishes = ["Dal Rice", "Chapati Sabzi", "Pulao", "Sambar Rice", "Poha"];
+let dishCats = { "Dal Rice":"Lunch","Chapati Sabzi":"Lunch","Pulao":"Lunch","Sambar Rice":"Lunch","Poha":"Breakfast" };
+let ratings = [];   // [{name, dish, score, comment, time}]
+let currentRating = 0;
+
+// ── TABS ────────────────────────────────────────────────
+function switchTab(id) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.target.classList.add('active');
+  if (id === 'dashboard') renderDashboard();
+  if (id === 'history') renderHistory();
+  if (id === 'rate') populateDishSelect();
+  if (id === 'recursion') renderConcepts();
+}
+
+// ── SETUP ───────────────────────────────────────────────
+function saveSetup() {
+  hostelInfo.name     = document.getElementById('inp-hostel').value || 'My Hostel';
+  hostelInfo.students = parseInt(document.getElementById('inp-students').value) || 0;
+  hostelInfo.fee      = parseFloat(document.getElementById('inp-fee').value) || 0;
+  hostelInfo.status   = document.getElementById('inp-status').value;
+  document.getElementById('hostelTitle').textContent = hostelInfo.name + ' — Food Rater';
+  document.getElementById('hostelSub').textContent =
+    hostelInfo.students + ' students · ₹' + hostelInfo.fee + '/mo · ' + hostelInfo.status;
+  showToast('Hostel info saved!');
+}
+
+function addDish() {
+  const name = document.getElementById('inp-dish').value.trim();
+  const cat  = document.getElementById('inp-cat').value;
+  if (!name) { showToast('Enter a dish name'); return; }
+  if (dishes.includes(name)) { showToast('Dish already exists'); return; }
+  dishes.push(name);
+  dishCats[name] = cat;
+  document.getElementById('inp-dish').value = '';
+  renderDishList();
+  showToast('Dish added!');
+}
+
+function removeDish(name) {
+  dishes = dishes.filter(d => d !== name);
+  delete dishCats[name];
+  renderDishList();
+}
+
+function renderDishList() {
+  const el = document.getElementById('dishList');
+  if (!dishes.length) { el.innerHTML = '<p style="color:var(--muted);font-size:0.85rem">No dishes yet.</p>'; return; }
+  el.innerHTML = dishes.map(d => `
+    <div style="display:flex;justify-content:space-between;align-items:center;
+         padding:8px 12px;background:#0d0f14;border-radius:8px;margin-bottom:8px;font-size:0.85rem">
+      <span><strong>${d}</strong> <span style="color:var(--muted);font-family:var(--mono);font-size:0.72rem">[${dishCats[d]||''}]</span></span>
+      <button class="del-btn" onclick="removeDish('${d}')">✕</button>
+    </div>`).join('');
+}
+
+// ── RATING ──────────────────────────────────────────────
+function populateDishSelect() {
+  const sel = document.getElementById('inp-seldish');
+  sel.innerHTML = dishes.map(d => `<option>${d}</option>`).join('');
+}
+
+function setRating(v) {
+  currentRating = v;
+  document.querySelectorAll('.star').forEach(s => {
+    s.classList.toggle('on', parseInt(s.dataset.v) <= v);
+  });
+  const labels = ['','❌ Very Bad','👎 Below Average','😐 Average','👍 Good','⭐ Excellent'];
+  document.getElementById('ratingLabel').textContent = `${v}/5 — ${labels[v]}`;
+  updateCodePreview(v);
+}
+
+function updateCodePreview(v) {
+  const map = {1:'❌ Very bad. Needs improvement.',2:'👎 Below average.',3:'😐 Average food.',4:'👍 Good food.',5:'⭐ Excellent food!'};
+  document.getElementById('codePreview').innerHTML = `
+<span class="cm"># Python if-else — your rating: ${v}</span><br>
+<span class="kw">rating</span> <span class="nm">= ${v}</span><br><br>
+<span class="kw">if</span> rating <span class="nm">== 5</span>: &nbsp;<span class="${v==5?'st':'cm'}">"Excellent food!"</span><br>
+<span class="kw">elif</span> rating <span class="nm">== 4</span>: <span class="${v==4?'st':'cm'}">"Good food."</span><br>
+<span class="kw">elif</span> rating <span class="nm">== 3</span>: <span class="${v==3?'st':'cm'}">"Average food."</span><br>
+<span class="kw">elif</span> rating <span class="nm">== 2</span>: <span class="${v==2?'st':'cm'}">"Below average."</span><br>
+<span class="kw">else</span>: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="${v==1?'st':'cm'}">"Needs improvement."</span><br><br>
+<span class="cm"># Output → </span><span class="st">${map[v]}</span>`;
+}
+
+function submitRating() {
+  const name    = document.getElementById('inp-name').value.trim() || 'Anonymous';
+  const dish    = document.getElementById('inp-seldish').value;
+  const comment = document.getElementById('inp-comment').value.trim();
+  if (!currentRating) { showToast('Please select a star rating'); return; }
+  if (!dish) { showToast('Please select a dish'); return; }
+  ratings.push({ name, dish, score: currentRating, comment, time: new Date().toLocaleString() });
+  // reset
+  currentRating = 0;
+  document.querySelectorAll('.star').forEach(s => s.classList.remove('on'));
+  document.getElementById('ratingLabel').textContent = 'Click a star';
+  document.getElementById('inp-name').value = '';
+  document.getElementById('inp-comment').value = '';
+  document.getElementById('codePreview').innerHTML =
+    `<span class="cm"># Python if-else in action</span><br>
+<span class="kw">if</span> rating <span class="nm">== 5</span>: <span class="st">"Excellent food!"</span><br>
+<span class="kw">elif</span> rating <span class="nm">== 4</span>: <span class="st">"Good food."</span><br>
+<span class="kw">elif</span> rating <span class="nm">== 3</span>: <span class="st">"Average food."</span><br>
+<span class="kw">else</span>: <span class="st">"Needs improvement."</span>`;
+  showToast('Rating submitted!');
+}
+
+// ── DASHBOARD ───────────────────────────────────────────
+function getGrade(avg) {
+  if (avg >= 4.5) return ['⭐ Excellent', '#5ee7a0'];
+  if (avg >= 3.5) return ['👍 Good',      '#f5c542'];
+  if (avg >= 2.5) return ['😐 Average',   '#f5c542'];
+  if (avg >= 1.5) return ['👎 Below Avg', '#ff9f43'];
+  return ['❌ Poor', '#ff6b6b'];
+}
+
+function renderDashboard() {
+  // stats
+  const total = ratings.length;
+  document.getElementById('st-total').textContent = total;
+
+  if (!total) {
+    document.getElementById('st-avg').textContent = '—';
+    document.getElementById('st-best').textContent = '—';
+    document.getElementById('dishCards').innerHTML =
+      '<div class="empty"><div class="ei">📊</div><p>No ratings yet. Go to ⭐ Rate Food tab to add some!</p></div>';
+    return;
+  }
+
+  const allAvg = (ratings.reduce((s,r)=>s+r.score,0)/total).toFixed(2);
+  document.getElementById('st-avg').textContent = allAvg;
+
+  // per-dish
+  const dishMap = {};
+  dishes.forEach(d => { dishMap[d] = []; });
+  ratings.forEach(r => { if (dishMap[r.dish]) dishMap[r.dish].push(r.score); });
+
+  let bestDish = '', bestScore = 0;
+  Object.entries(dishMap).forEach(([d, rs]) => {
+    if (rs.length) {
+      const avg = rs.reduce((s,v)=>s+v,0)/rs.length;
+      if (avg > bestScore) { bestScore = avg; bestDish = d; }
+    }
+  });
+  document.getElementById('st-best').textContent = bestDish || '—';
+
+  // dish cards
+  document.getElementById('dishCards').innerHTML = dishes.map(d => {
+    const rs = dishMap[d] || [];
+    if (!rs.length) return `<div class="dish-card">
+      <div class="dish-name">${d}</div>
+      <div class="dish-count">0 ratings</div>
+      <div style="color:var(--muted);font-size:0.8rem;font-family:var(--mono)">No data yet</div></div>`;
+    const avg = (rs.reduce((s,v)=>s+v,0)/rs.length);
+    const [grade, col] = getGrade(avg);
+    return `<div class="dish-card">
+      <div class="dish-name">${d}</div>
+      <div class="dish-count">${rs.length} rating${rs.length>1?'s':''} · ${dishCats[d]||''}</div>
+      <div class="avg-score">${avg.toFixed(2)}</div>
+      <span class="grade-badge" style="background:${col}22;color:${col}">${grade}</span>
+      <div class="bar-wrap"><div class="bar-fill" style="width:${(avg/5)*100}%;background:${col}"></div></div>
+    </div>`;
+  }).join('');
+}
+
+// ── HISTORY ─────────────────────────────────────────────
+function renderHistory() {
+  const el = document.getElementById('historyList');
+  if (!ratings.length) {
+    el.innerHTML = '<div class="empty"><div class="ei">📋</div><p>No ratings submitted yet.</p></div>';
+    return;
+  }
+  el.innerHTML = '<div class="ratings-list">' +
+    [...ratings].reverse().map((r, i) => {
+      const stars = '⭐'.repeat(r.score) + '·'.repeat(5 - r.score);
+      return `<div class="rating-item">
+        <div>
+          <div class="ri-dish">${r.dish}</div>
+          <div class="ri-meta">${r.name} · ${r.time}${r.comment ? ' · "'+r.comment+'"' : ''}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span class="ri-stars">${stars} ${r.score}/5</span>
+          <button class="del-btn" onclick="deleteRating(${ratings.length-1-i})">✕</button>
+        </div>
+      </div>`;
+    }).join('') + '</div>';
+}
+
+function deleteRating(i) {
+  ratings.splice(i, 1);
+  renderHistory();
+  showToast('Deleted');
+}
+
+function clearHistory() {
+  if (!ratings.length) return;
+  ratings = [];
+  renderHistory();
+  showToast('History cleared');
+}
+
+// ── RECURSION ───────────────────────────────────────────
+function recursiveSum(lst, index, trace) {
+  if (index === lst.length) {
+    trace.push(`recursive_sum([], ${index}) → base case → return 0`);
+    return 0;
+  }
+  trace.push(`recursive_sum([${lst.slice(index).join(',')}], ${index}) → ${lst[index]} + recursive_sum(..., ${index+1})`);
+  const rest = recursiveSum(lst, index + 1, trace);
+  return lst[index] + rest;
+}
+
+function runRecursion() {
+  const raw = document.getElementById('recInput').value;
+  const lst = raw.split(',').map(s => parseFloat(s.trim())).filter(n => !isNaN(n));
+  if (!lst.length) { document.getElementById('recOutput').textContent = 'Invalid input.'; return; }
+
+  const trace = [];
+  const total = recursiveSum(lst, 0, trace);
+  const avg   = (total / lst.length).toFixed(2);
+  const [grade] = getGrade(parseFloat(avg));
+
+  document.getElementById('recOutput').innerHTML =
+    trace.map(t => `<span style="color:var(--muted)">→</span> ${t}`).join('\n') +
+    `\n\n<span style="color:var(--accent)">✓ Total = ${total}  |  Avg = ${avg}  |  Grade: ${grade}</span>`;
+}
+
+// ── CONCEPTS ────────────────────────────────────────────
+function renderConcepts() {
+  const all = [
+    'Variables & Data Types','User Input','If / Elif / Else',
+    'Lists','For Loop','While Loop',
+    'Dictionaries','Functions','Return Values','Recursion'
+  ];
+  const half = Math.ceil(all.length / 2);
+  const fmt = (items) => items.map((c,i) =>
+    `<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);font-size:0.82rem">
+      <span style="color:var(--accent);font-family:var(--mono)">${String(i+1).padStart(2,'0')}</span>
+      <span>${c}</span></div>`).join('');
+  document.getElementById('conceptList').innerHTML  = fmt(all.slice(0, half));
+  document.getElementById('conceptList2').innerHTML = fmt(all.slice(half));
+}
+
+// ── TOAST ───────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = '✓ ' + msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// ── INIT ────────────────────────────────────────────────
+renderDishList();
+populateDishSelect();
+renderConcepts();
+</script>
+</body>
+</html>
